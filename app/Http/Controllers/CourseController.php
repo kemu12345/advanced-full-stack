@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreCourseRequest;
+use App\Http\Requests\UpdateCourseRequest;
 use App\Models\Course;
-use Illuminate\Http\Request;
 
 class CourseController extends Controller
 {
@@ -28,19 +29,9 @@ class CourseController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreCourseRequest $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string|max:2000',
-            'duration' => 'required|integer|min:1',
-            'fee' => 'required|numeric|min:0',
-            'difficulty' => 'required|in:Easy,Medium,Hard',
-            'is_active' => 'nullable|boolean',
-        ]);
-        $validated['is_active'] = $request->boolean('is_active');
-
-        $course = Course::create($validated);
+        $course = Course::create($request->validated());
 
         return redirect()->route('courses.index')
             ->with('success', "Course {$course->name} created successfully!");
@@ -65,19 +56,9 @@ class CourseController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Course $course)
+    public function update(UpdateCourseRequest $request, Course $course)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string|max:2000',
-            'duration' => 'required|integer|min:1',
-            'fee' => 'required|numeric|min:0',
-            'difficulty' => 'required|in:Easy,Medium,Hard',
-            'is_active' => 'nullable|boolean',
-        ]);
-        $validated['is_active'] = $request->boolean('is_active');
-
-        $course->update($validated);
+        $course->update($request->validated());
 
         return redirect()->route('courses.show', $course)
             ->with('success', 'Course updated successfully!');

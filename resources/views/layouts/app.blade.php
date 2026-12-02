@@ -27,6 +27,9 @@
 </head>
 <body>
 <nav class="nav"><div class="nav-inner"><span class="brand">Training Institute</span><a href="{{ route('students.index') }}">Students</a><a href="{{ route('courses.index') }}">Courses</a></div></nav>
-<main class="container">@yield('content')</main>
+<main class="container">
+    @if(session('success'))<div class="alert">{{ session('success') }}</div>@endif
+    @yield('content')
+</main>
 </body>
 </html>
