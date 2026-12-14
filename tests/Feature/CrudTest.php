@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Course;
 use App\Models\Student;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -13,6 +14,7 @@ class CrudTest extends TestCase
 
     public function test_student_crud(): void
     {
+        $this->actingAs(User::factory()->create());
         $this->post(route('students.store'), [
             'name' => 'Test Student',
             'email' => 'student@example.com',
@@ -39,6 +41,7 @@ class CrudTest extends TestCase
 
     public function test_student_form_requests_reject_duplicate_email(): void
     {
+        $this->actingAs(User::factory()->create());
         Student::create([
             'name' => 'Existing Student',
             'email' => 'existing@example.com',
@@ -57,6 +60,7 @@ class CrudTest extends TestCase
 
     public function test_course_crud(): void
     {
+        $this->actingAs(User::factory()->create());
         $this->post(route('courses.store'), [
             'name' => 'Laravel Basics',
             'description' => 'Learn Laravel fundamentals',
@@ -83,6 +87,7 @@ class CrudTest extends TestCase
 
     public function test_course_form_request_rejects_invalid_difficulty(): void
     {
+        $this->actingAs(User::factory()->create());
         $this->from(route('courses.create'))
             ->post(route('courses.store'), [
                 'name' => 'Invalid Course',
@@ -97,6 +102,7 @@ class CrudTest extends TestCase
 
     public function test_missing_resources_return_not_found(): void
     {
+        $this->actingAs(User::factory()->create());
         $this->get(route('students.show', 9999))->assertNotFound();
         $this->get(route('courses.edit', 9999))->assertNotFound();
     }
