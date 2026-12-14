@@ -25,6 +25,22 @@ class CourseController extends Controller
     /**
      * Show the form for creating a new resource.
      */
+    public function search(Request $request)
+    {
+        $search = trim((string) $request->query('search', ''));
+        $query = $request->user()->is_admin
+            ? Course::query()
+            : $request->user()->courses();
+
+        if ($search !== '') {
+            $query->where('name', 'like', "%{$search}%");
+        }
+
+        return response()->json(
+            $query->latest()->get(['id', 'name', 'duration', 'fee', 'difficulty', 'is_active'])
+        );
+    }
+
     public function create()
     {
         return view('course.create');
