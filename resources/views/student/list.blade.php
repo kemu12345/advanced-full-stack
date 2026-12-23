@@ -24,7 +24,7 @@ async function loadStudents(page = 1) {
     const params = new URLSearchParams({ page: String(page) });
     if (searchInput.value.trim() !== '') params.set('search', searchInput.value.trim());
     try {
-        const response = await fetch(`/students/data?${params}`, { signal: studentController.signal });
+        const response = await fetch(`{{ route('students.data') }}?${params}`, { signal: studentController.signal });
         if (!response.ok) throw new Error(`Loading failed (${response.status})`);
         const data = await response.json();
         document.querySelector('#student-table-body').innerHTML = renderStudents(data);
@@ -38,7 +38,8 @@ async function loadStudents(page = 1) {
 }
 function renderStudents(data) {
     if (data.students.length === 0) return '<tr><td colspan="5" class="px-4 py-6 text-center text-gray-500">No students found.</td></tr>';
-    return data.students.map(student => `<tr class="hover:bg-gray-50"><td class="px-4 py-3">${student.id}</td><td class="px-4 py-3 font-medium whitespace-nowrap">${student.name}</td><td class="px-4 py-3 whitespace-nowrap">${student.email}</td><td class="px-4 py-3 whitespace-nowrap">${student.phone}</td><td class="px-4 py-3"><div class="flex gap-2 whitespace-nowrap"><a class="rounded border border-gray-300 px-3 py-1.5 text-sm text-gray-700" href="/students/${student.id}">View</a><a class="rounded bg-blue-600 px-3 py-1.5 text-sm text-white" href="/students/${student.id}/edit">Edit</a></div></td></tr>`).join('');
+    const studentBaseUrl = @json(route('students.index'));
+    return data.students.map(student => `<tr class="hover:bg-gray-50"><td class="px-4 py-3">${student.id}</td><td class="px-4 py-3 font-medium whitespace-nowrap">${student.name}</td><td class="px-4 py-3 whitespace-nowrap">${student.email}</td><td class="px-4 py-3 whitespace-nowrap">${student.phone}</td><td class="px-4 py-3"><div class="flex gap-2 whitespace-nowrap"><a class="rounded border border-gray-300 px-3 py-1.5 text-sm text-gray-700" href="${studentBaseUrl}/${student.id}">View</a><a class="rounded bg-blue-600 px-3 py-1.5 text-sm text-white" href="${studentBaseUrl}/${student.id}/edit">Edit</a></div></td></tr>`).join('');
 }
 function updateStudentPagination(current, last) {
     document.querySelector('#student-previous').disabled = current <= 1;

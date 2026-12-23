@@ -27,7 +27,7 @@ async function searchCourses(search) {
     courseController = new AbortController();
     const params = new URLSearchParams({ search });
     try {
-        const response = await fetch(`/courses/search?${params}`, { signal: courseController.signal });
+        const response = await fetch(`{{ route('courses.search') }}?${params}`, { signal: courseController.signal });
         if (!response.ok) throw new Error(`Search failed (${response.status})`);
         const courses = await response.json();
         courseResults.innerHTML = courses.length ? courses.map(buildCourseRow).join('') : '<tr><td colspan="7" class="px-4 py-6 text-center text-gray-500">No courses found.</td></tr>';
@@ -39,7 +39,8 @@ async function searchCourses(search) {
 courseSearchInput.addEventListener('input', function () { clearTimeout(courseSearchTimeout); courseSearchTimeout = setTimeout(() => searchCourses(this.value), 300); });
 function buildCourseRow(course) {
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-    return `<tr class="hover:bg-gray-50"><td class="px-4 py-3">${course.id}</td><td class="px-4 py-3 font-medium whitespace-nowrap">${course.name}</td><td class="px-4 py-3 whitespace-nowrap">${course.duration} weeks</td><td class="px-4 py-3 whitespace-nowrap">Rs. ${Number(course.fee).toFixed(2)}</td><td class="px-4 py-3">${course.difficulty}</td><td class="px-4 py-3">${course.is_active ? 'Active' : 'Inactive'}</td><td class="px-4 py-3"><div class="flex gap-2 whitespace-nowrap"><a class="rounded border border-gray-300 px-3 py-1.5 text-sm text-gray-700" href="/courses/${course.id}">View</a><a class="rounded bg-blue-600 px-3 py-1.5 text-sm text-white" href="/courses/${course.id}/edit">Edit</a><form action="/courses/${course.id}" method="POST" onsubmit="return confirm('Delete this course?')"><input type="hidden" name="_token" value="${csrfToken}"><input type="hidden" name="_method" value="DELETE"><button class="cursor-pointer rounded bg-red-600 px-3 py-1.5 text-sm text-white" type="submit">Delete</button></form></div></td></tr>`;
+    const courseBaseUrl = @json(route('courses.index'));
+    return `<tr class="hover:bg-gray-50"><td class="px-4 py-3">${course.id}</td><td class="px-4 py-3 font-medium whitespace-nowrap">${course.name}</td><td class="px-4 py-3 whitespace-nowrap">${course.duration} weeks</td><td class="px-4 py-3 whitespace-nowrap">Rs. ${Number(course.fee).toFixed(2)}</td><td class="px-4 py-3">${course.difficulty}</td><td class="px-4 py-3">${course.is_active ? 'Active' : 'Inactive'}</td><td class="px-4 py-3"><div class="flex gap-2 whitespace-nowrap"><a class="rounded border border-gray-300 px-3 py-1.5 text-sm text-gray-700" href="${courseBaseUrl}/${course.id}">View</a><a class="rounded bg-blue-600 px-3 py-1.5 text-sm text-white" href="${courseBaseUrl}/${course.id}/edit">Edit</a><form action="${courseBaseUrl}/${course.id}" method="POST" onsubmit="return confirm('Delete this course?')"><input type="hidden" name="_token" value="${csrfToken}"><input type="hidden" name="_method" value="DELETE"><button class="cursor-pointer rounded bg-red-600 px-3 py-1.5 text-sm text-white" type="submit">Delete</button></form></div></td></tr>`;
 }
 </script>
 @endsection
