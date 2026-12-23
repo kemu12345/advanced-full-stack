@@ -1,64 +1,36 @@
 @extends('layouts.app')
 @section('title', 'Register')
 @section('content')
-<div class="form-card" style="max-width:460px;">
-    <h1 style="margin-top:0;">Create Account</h1>
+<div class="mx-auto w-full max-w-md rounded-lg border border-gray-200 bg-white p-5 shadow-sm sm:p-8">
+    <h1 class="mb-6 text-2xl font-bold text-gray-900">Create Account</h1>
     @include('partials.errors')
-    <form action="{{ route('register') }}" method="POST">
+    <form action="{{ route('register') }}" method="POST" class="space-y-5">
         @csrf
-        <div class="field">
-            <label for="name">Full name</label>
-            <input
-                id="name"
-                name="name"
-                type="text"
-                value="{{ old('name') }}"
-                autocomplete="name"
-                enterkeyhint="next"
-                required
-            >
+        @foreach([
+            ['name', 'Full name', 'text', 'name'],
+            ['email', 'Email', 'email', 'username'],
+        ] as [$field, $label, $type, $autocomplete])
+            <div>
+                <label for="{{ $field }}" class="mb-2 block text-sm font-medium text-gray-700">{{ $label }}</label>
+                <input id="{{ $field }}" name="{{ $field }}" type="{{ $type }}" value="{{ old($field) }}" autocomplete="{{ $autocomplete }}" required
+                    class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-200">
+            </div>
+        @endforeach
+        <div>
+            <label for="password" class="mb-2 block text-sm font-medium text-gray-700">Password</label>
+            <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required
+                class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-200">
+            <small class="mt-1 block text-sm text-gray-500">At least 8 characters.</small>
         </div>
-        <div class="field">
-            <label for="email">Email</label>
-            <input
-                id="email"
-                name="email"
-                type="email"
-                value="{{ old('email') }}"
-                autocomplete="username"
-                spellcheck="false"
-                enterkeyhint="next"
-                required
-            >
+        <div>
+            <label for="password_confirmation" class="mb-2 block text-sm font-medium text-gray-700">Confirm Password</label>
+            <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" required
+                class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-200">
         </div>
-        <div class="field">
-            <label for="password">Password</label>
-            <input
-                id="password"
-                name="password"
-                type="password"
-                autocomplete="new-password"
-                minlength="8"
-                aria-describedby="password-help"
-                enterkeyhint="next"
-                required
-            >
-            <small id="password-help" class="muted">At least 8 characters.</small>
+        <div class="flex flex-col gap-3 sm:flex-row">
+            <button class="cursor-pointer rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700" type="submit">Register</button>
+            <a class="rounded-md border border-gray-300 px-4 py-2 text-center text-gray-700 hover:bg-gray-50" href="{{ route('login') }}">Sign In</a>
         </div>
-        <div class="field">
-            <label for="password_confirmation">Confirm Password</label>
-            <input
-                id="password_confirmation"
-                name="password_confirmation"
-                type="password"
-                autocomplete="new-password"
-                minlength="8"
-                enterkeyhint="done"
-                required
-            >
-        </div>
-        <button class="btn" type="submit">Register</button>
-        <a class="btn btn-secondary" href="{{ route('login') }}">Sign In</a>
     </form>
 </div>
 @endsection
