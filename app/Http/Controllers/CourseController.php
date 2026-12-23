@@ -2,17 +2,22 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreCourseRequest;
+use App\Http\Requests\UpdateCourseRequest;
 use App\Models\Course;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class CourseController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $courses = Course::latest()->paginate(10);
+        $courses = $request->user()->is_admin
+            ? Course::latest()->paginate(10)
+            : $request->user()->courses()->latest()->paginate(10);
 
         return view('course.list', compact('courses'));
     }
@@ -20,6 +25,22 @@ class CourseController extends Controller
     /**
      * Show the form for creating a new resource.
      */
+    public function search(Request $request)
+    {
+        $search = trim((string) $request->query('search', ''));
+        $query = $request->user()->is_admin
+            ? Course::query()
+            : $request->user()->courses();
+
+        if ($search !== '') {
+            $query->where('name', 'like', "%{$search}%");
+        }
+
+        return response()->json(
+            $query->latest()->get(['id', 'name', 'duration', 'fee', 'difficulty', 'is_active'])
+        );
+    }
+
     public function create()
     {
         return view('course.create');
@@ -28,19 +49,9 @@ class CourseController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreCourseRequest $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string|max:2000',
-            'duration' => 'required|integer|min:1',
-            'fee' => 'required|numeric|min:0',
-            'difficulty' => 'required|in:Easy,Medium,Hard',
-            'is_active' => 'nullable|boolean',
-        ]);
-        $validated['is_active'] = $request->boolean('is_active');
-
-        $course = Course::create($validated);
+        $course = $request->user()->courses()->create($request->validated());
 
         return redirect()->route('courses.index')
             ->with('success', "Course {$course->name} created successfully!");
@@ -51,6 +62,8 @@ class CourseController extends Controller
      */
     public function show(Course $course)
     {
+        Gate::authorize('manage-course', $course);
+
         return view('course.detail', compact('course'));
     }
 
@@ -59,25 +72,19 @@ class CourseController extends Controller
      */
     public function edit(Course $course)
     {
+        Gate::authorize('manage-course', $course);
+
         return view('course.edit', compact('course'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Course $course)
+    public function update(UpdateCourseRequest $request, Course $course)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string|max:2000',
-            'duration' => 'required|integer|min:1',
-            'fee' => 'required|numeric|min:0',
-            'difficulty' => 'required|in:Easy,Medium,Hard',
-            'is_active' => 'nullable|boolean',
-        ]);
-        $validated['is_active'] = $request->boolean('is_active');
+        Gate::authorize('manage-course', $course);
 
-        $course->update($validated);
+        $course->update($request->validated());
 
         return redirect()->route('courses.show', $course)
             ->with('success', 'Course updated successfully!');
@@ -88,6 +95,8 @@ class CourseController extends Controller
      */
     public function destroy(Course $course)
     {
+        Gate::authorize('manage-course', $course);
+
         $course->delete();
 
         return redirect()->route('courses.index')

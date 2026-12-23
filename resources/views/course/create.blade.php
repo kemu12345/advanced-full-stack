@@ -1,7 +1,20 @@
 @extends('layouts.app')
 @section('title', 'Create Course')
 @section('content')
-<h1>Create Course</h1>
-@if($errors->any())<div class="errors"><strong>Please fix the following errors:</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
-<div class="form-card"><form action="{{ route('courses.store') }}" method="POST">@csrf<div class="grid"><div class="field"><label for="name">Name</label><input id="name" name="name" value="{{ old('name') }}" required></div><div class="field"><label for="duration">Duration (weeks)</label><input id="duration" name="duration" type="number" min="1" value="{{ old('duration') }}" required></div><div class="field"><label for="fee">Fee</label><input id="fee" name="fee" type="number" min="0" step="0.01" value="{{ old('fee') }}" required></div><div class="field"><label for="difficulty">Difficulty</label><select id="difficulty" name="difficulty" required><option value="">Select difficulty</option>@foreach(['Easy','Medium','Hard'] as $difficulty)<option value="{{ $difficulty }}" @selected(old('difficulty') === $difficulty)>{{ $difficulty }}</option>@endforeach</select></div></div><div class="field"><label for="description">Description</label><textarea id="description" name="description">{{ old('description') }}</textarea></div><div class="field check"><input id="is_active" name="is_active" type="checkbox" value="1" @checked(old('is_active', true))><label for="is_active">Course is active</label></div><button class="btn" type="submit">Create Course</button> <a class="btn btn-secondary" href="{{ route('courses.index') }}">Cancel</a></form></div>
+<h1 class="mb-5 text-2xl font-bold text-gray-900">Create Course</h1>
+@include('partials.errors')
+<div class="mx-auto w-full max-w-3xl rounded-lg border border-gray-200 bg-white p-5 shadow-sm sm:p-8">
+    <form action="{{ route('courses.store') }}" method="POST" class="space-y-5">
+        @csrf
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <div><label for="name" class="mb-2 block text-sm font-medium">Name</label><input id="name" name="name" value="{{ old('name') }}" required class="block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-200"></div>
+            <div><label for="duration" class="mb-2 block text-sm font-medium">Duration (weeks)</label><input id="duration" name="duration" type="number" min="1" value="{{ old('duration') }}" required class="block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-200"></div>
+            <div><label for="fee" class="mb-2 block text-sm font-medium">Fee</label><input id="fee" name="fee" type="number" min="0" step="0.01" value="{{ old('fee') }}" required class="block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-200"></div>
+            <div><label for="difficulty" class="mb-2 block text-sm font-medium">Difficulty</label><select id="difficulty" name="difficulty" required class="block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-200"><option value="">Select difficulty</option>@foreach(['Easy','Medium','Hard'] as $difficulty)<option value="{{ $difficulty }}" @selected(old('difficulty') === $difficulty)>{{ $difficulty }}</option>@endforeach</select></div>
+        </div>
+        <div><label for="description" class="mb-2 block text-sm font-medium">Description</label><textarea id="description" name="description" class="block min-h-28 w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-200">{{ old('description') }}</textarea></div>
+        <label class="flex items-center gap-2 text-sm"><input type="hidden" name="is_active" value="0"><input id="is_active" name="is_active" type="checkbox" value="1" @checked(old('is_active', true)) class="rounded border-gray-300">Course is active</label>
+        <div class="flex flex-col gap-3 sm:flex-row"><button class="cursor-pointer rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700" type="submit">Create Course</button><a class="rounded-md border border-gray-300 px-4 py-2 text-center text-gray-700 hover:bg-gray-50" href="{{ route('courses.index') }}">Cancel</a></div>
+    </form>
+</div>
 @endsection

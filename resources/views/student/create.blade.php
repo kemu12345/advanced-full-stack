@@ -1,7 +1,18 @@
 @extends('layouts.app')
 @section('title', 'Create Student')
 @section('content')
-<h1>Create Student</h1>
-@if($errors->any())<div class="errors"><strong>Please fix the following errors:</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
-<div class="form-card"><form action="{{ route('students.store') }}" method="POST">@csrf<div class="grid"><div class="field"><label for="name">Name</label><input id="name" name="name" value="{{ old('name') }}" required></div><div class="field"><label for="email">Email</label><input id="email" name="email" type="email" value="{{ old('email') }}" required></div><div class="field"><label for="phone">Phone</label><input id="phone" name="phone" value="{{ old('phone') }}" required></div><div class="field"><label for="date_of_birth">Date of Birth</label><input id="date_of_birth" name="date_of_birth" type="date" value="{{ old('date_of_birth') }}"></div></div><div class="field"><label for="address">Address</label><textarea id="address" name="address">{{ old('address') }}</textarea></div><button class="btn" type="submit">Create Student</button> <a class="btn btn-secondary" href="{{ route('students.index') }}">Cancel</a></form></div>
+<h1 class="mb-5 text-2xl font-bold text-gray-900">Create Student</h1>
+@include('partials.errors')
+<div class="mx-auto w-full max-w-3xl rounded-lg border border-gray-200 bg-white p-5 shadow-sm sm:p-8">
+    <form action="{{ route('students.store') }}" method="POST" class="space-y-5">@csrf
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <div><label for="name" class="mb-2 block text-sm font-medium">Name</label><input id="name" name="name" value="{{ old('name') }}" required class="block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-200"></div>
+            <div><label for="email" class="mb-2 block text-sm font-medium">Email</label><input id="email" name="email" type="email" value="{{ old('email') }}" required class="block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-200"></div>
+            <div><label for="phone" class="mb-2 block text-sm font-medium">Phone</label><input id="phone" name="phone" value="{{ old('phone') }}" required class="block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-200"></div>
+            <div><label for="date_of_birth" class="mb-2 block text-sm font-medium">Date of Birth</label><input id="date_of_birth" name="date_of_birth" type="date" value="{{ old('date_of_birth') }}" class="block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-200"></div>
+        </div>
+        <div><label for="address" class="mb-2 block text-sm font-medium">Address</label><textarea id="address" name="address" class="block min-h-28 w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-200">{{ old('address') }}</textarea></div>
+        <div class="flex flex-col gap-3 sm:flex-row"><button class="cursor-pointer rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700" type="submit">Create Student</button><a class="rounded-md border border-gray-300 px-4 py-2 text-center text-gray-700 hover:bg-gray-50" href="{{ route('students.index') }}">Cancel</a></div>
+    </form>
+</div>
 @endsection
